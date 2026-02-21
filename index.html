@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>💌</title>
+  <style>
+    :root{
+      --bg1:#070b1d; --bg2:#1a1450; --bg3:#3a1b5c;
+      --panel: rgba(255,255,255,.10);
+      --panel2: rgba(0,0,0,.28);
+      --stroke: rgba(255,255,255,.14);
+
+      --pink: rgba(255,126,179,.95);
+      --mint: rgba(143,255,199,.95);
+
+      --paper: #fff3f8;
+      --paper2:#ffd8e8;
+
+      --bear: #b57a57;
+      --bear2:#a66c4b;
+      --snout:#e9c2ad;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0; height:100vh; overflow:hidden;
+      display:flex; align-items:center; justify-content:center;
+      font-family: ui-serif, Georgia, "Times New Roman", serif;
+      background:
+        radial-gradient(900px 520px at 20% 10%, rgba(255,255,255,.12), transparent 60%),
+        radial-gradient(900px 520px at 85% 35%, rgba(255,255,255,.10), transparent 60%),
+        radial-gradient(700px 480px at 55% 90%, rgba(255,126,179,.10), transparent 65%),
+        linear-gradient(180deg, var(--bg1), var(--bg2) 55%, var(--bg3));
+      color: rgba(255,255,255,.92);
+    }
+
+    /* subtle stars */
+    .stars, .stars:before, .stars:after{
+      content:"";
+      position:absolute; inset:-240px;
+      background-image: radial-gradient(rgba(255,255,255,.95) 1px, transparent 1px);
+      background-size: 170px 170px;
+      opacity:.10;
+      animation: drift 90s linear infinite;
+      pointer-events:none;
+    }
+    .stars:before{ background-size: 240px 240px; opacity:.07; animation-duration: 130s; }
+    .stars:after { background-size: 320px 320px; opacity:.05; animation-duration: 170s; }
+    @keyframes drift{
+      from{transform:translate3d(0,0,0)}
+      to{transform:translate3d(200px, 280px,0)}
+    }
+
+    .stage{
+      position:relative;
+      width:min(860px, 94vw);
+      height:min(560px, 82vh);
+      border-radius: 28px;
+      border: 1px solid var(--stroke);
+      background: linear-gradient(180deg, var(--panel), var(--panel2));
+      box-shadow: 0 26px 80px rgba(0,0,0,.42);
+      overflow:hidden;
+      backdrop-filter: blur(10px);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:flex-end;
+      padding-bottom: 18px;
+      isolation:isolate;
+    }
+
+    .scene{
+      position:relative;
+      width:min(560px, 92%);
+      height: 390px;
+      display:flex;
+      align-items:flex-end;
+      justify-content:center;
+      z-index:1;
+      transform: translateZ(0);
+    }
+
+    /* ===== Bear carries envelope ===== */
+    .carrier{
+      position:absolute;
+      left:50%;
+      top: 46px;
+      transform: translate3d(-50%, 0, 0);
+      width: 520px;
+      height: 320px;
+      pointer-events:none;
+      z-index: 5;
+      animation: floaty 4.6s ease-in-out infinite;
+      will-change: transform;
+    }
+    @keyframes floaty{
+      0%,100%{ transform: translate3d(-50%, 0, 0); }
+      50%{ transform: translate3d(-50%, 10px, 0); }
+    }
+
+    /* Envelope in bear's hands */
+    .envelope{
+      position:absolute;
+      left: 240px;
+      bottom: 18px;
+      width: 270px;
+      height: 170px;
+      transform: translateZ(0);
+      user-select:none;
+      pointer-events:auto;
+      cursor:pointer;
+    }
+
+    .env-back{
+      position:absolute; inset: 26px 0 0 0;
+      border-radius: 16px;
+      background: linear-gradient(180deg, var(--paper), rgba(255,255,255,.82));
+      border: 1px solid rgba(255,255,255,.55);
+      box-shadow: 0 18px 46px rgba(0,0,0,.28);
+      z-index: 1;
+    }
+
+    .env-pocket{
+      position:absolute;
+      left:0; right:0; bottom:0;
+      height: 122px;
+      border-radius: 0 0 16px 16px;
+      background: linear-gradient(180deg, rgba(255,255,255,0), rgba(0,0,0,.06));
+      clip-path: polygon(0 100%, 50% 44%, 100% 100%, 100% 0, 0 0);
+      border-top: 1px solid rgba(255,255,255,.35);
+      z-index: 6;
+      pointer-events:none;
+    }
+
+    .env-flap{
+      position:absolute;
+      left:0; right:0; top:26px;
+      height:110px;
+      background: linear-gradient(180deg, var(--paper2), var(--paper));
+      clip-path: polygon(0 0, 50% 70%, 100% 0, 100% 100%, 0 100%);
+      transform-origin: top center;
+      transform: rotateX(0deg);
+      transition: transform .55s ease;
+      border: 1px solid rgba(255,255,255,.45);
+      border-bottom: 0;
+      border-radius: 16px 16px 0 0;
+      z-index: 7;
+      will-change: transform;
+      pointer-events:none;
+    }
+
+    .seal{
+      position:absolute;
+      left:50%;
+      top: 98px;
+      transform: translateX(-50%);
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: rgba(255,126,179,.92);
+      box-shadow: 0 10px 22px rgba(255,126,179,.18);
+      display:grid;
+      place-items:center;
+      font-weight:900;
+      color: rgba(26,15,23,.85);
+      z-index: 8;
+      pointer-events:none;
+      font-size: 14px;
+    }
+
+    /* Note inside envelope */
+    .note{
+      position:absolute;
+      left:50%;
+      bottom: 20px;
+      width: 240px;
+      height: 122px;
+      transform: translate3d(-50%, 120px, 0);
+      opacity: 0;
+      border-radius: 12px;
+      background: rgba(255,255,255,.97);
+      border: 1px solid rgba(0,0,0,.08);
+      box-shadow: 0 14px 34px rgba(0,0,0,.16);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding: 12px;
+      text-align:center;
+      color: rgba(25,14,22,.92);
+      font-weight: 900;
+      line-height: 1.15;
+      z-index: 3;
+      will-change: transform, opacity;
+      pointer-events:none;
+    }
+    .note small{
+      display:block;
+      margin-top: 6px;
+      font-weight: 700;
+      opacity: .72;
+      font-size: .9rem;
+    }
+
+    .opened .env-flap{ transform: rotateX(165deg); }
+    .opened .note{
+      opacity: 1;
+      transform: translate3d(-50%, -42px, 0);
+      transition: transform .85s cubic-bezier(.2,.9,.2,1), opacity .35s ease;
+      z-index: 20;
+    }
+
+    /* ===== Bear ===== */
+    .bearWrap{
+      position:absolute;
+      left: 90px;
+      bottom: 0;
+      width: 220px;
+      height: 260px;
+      z-index: 12;
+      pointer-events:none;
+    }
+
+    .bear{
+      position:absolute;
+      left: 50%;
+      bottom: 18px;
+      width: 200px;
+      height: 220px;
+      transform: translateX(-50%);
+      will-change: transform;
+    }
+
+    .bearBounce{ animation: bounce 1.2s ease-in-out infinite; }
+    @keyframes bounce{
+      0%,100%{ transform: translateX(-50%) translateY(0); }
+      50%{ transform: translateX(-50%) translateY(-4px); }
+    }
+
+    /* Bear drawing */
+    .ear{
+      position:absolute;
+      width: 50px; height: 50px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, var(--bear), var(--bear2));
+      top: 8px;
+      box-shadow: 0 10px 20px rgba(0,0,0,.14);
+    }
+    .ear.left{ left: 30px; }
+    .ear.right{ right: 30px; }
+    .inner-ear{
+      position:absolute;
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.22);
+      left: 12px; top: 12px;
+    }
+
+    .head{
+      position:absolute;
+      left: 50%;
+      top: 18px;
+      transform: translateX(-50%);
+      width: 140px;
+      height: 128px;
+      border-radius: 70px 70px 64px 64px;
+      background: linear-gradient(180deg, var(--bear), var(--bear2));
+      box-shadow: 0 16px 30px rgba(0,0,0,.20);
+    }
+    .eye{
+      position:absolute;
+      top: 62px;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: rgba(0,0,0,.55);
+    }
+    .eye.left{ left: 46px; }
+    .eye.right{ right: 46px; }
+
+    .blush{
+      position:absolute;
+      top: 78px;
+      width: 18px; height: 10px;
+      border-radius: 999px;
+      background: rgba(255,126,179,.40);
+      opacity:.85;
+    }
+    .blush.left{ left: 28px; }
+    .blush.right{ right: 28px; }
+
+    .snout{
+      position:absolute;
+      left: 50%;
+      top: 72px;
+      transform: translateX(-50%);
+      width: 76px;
+      height: 54px;
+      border-radius: 30px;
+      background: var(--snout);
+    }
+    .nose{
+      position:absolute;
+      left: 50%;
+      top: 10px;
+      transform: translateX(-50%);
+      width: 16px;
+      height: 12px;
+      border-radius: 10px;
+      background: rgba(0,0,0,.45);
+    }
+    .mouth{
+      position:absolute;
+      left: 50%;
+      top: 26px;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 10px;
+      border: 2px solid rgba(0,0,0,.35);
+      border-top:0; border-left:0; border-right:0;
+      border-radius: 0 0 14px 14px;
+      opacity:.75;
+    }
+
+    .body{
+      position:absolute;
+      left: 50%;
+      top: 132px;
+      transform: translateX(-50%);
+      width: 126px;
+      height: 88px;
+      border-radius: 54px;
+      background: linear-gradient(180deg, var(--bear), var(--bear2));
+      box-shadow: 0 12px 24px rgba(0,0,0,.16);
+    }
+    .belly{
+      position:absolute;
+      left: 50%;
+      top: 20px;
+      transform: translateX(-50%);
+      width: 70px;
+      height: 52px;
+      border-radius: 34px;
+      background: rgba(255,255,255,.20);
+    }
+
+    .arm{
+      position:absolute;
+      width: 64px;
+      height: 28px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, var(--bear), var(--bear2));
+      top: 150px;
+      box-shadow: 0 10px 18px rgba(0,0,0,.12);
+    }
+    .arm.left{ left: 16px; transform: rotate(-14deg); }
+    .arm.right{ right: 16px; transform: rotate(14deg); }
+
+    /* Cry state: stays until YES is clicked */
+    .cry .mouth{
+      border-radius: 14px 14px 0 0;
+      border-bottom: 0;
+      border-top: 2px solid rgba(0,0,0,.35);
+      height: 12px;
+      top: 28px;
+    }
+    .tear{
+      position:absolute;
+      width: 8px; height: 12px;
+      border-radius: 0 0 8px 8px;
+      background: rgba(120,200,255,.75);
+      top: 76px;
+      opacity: 0;
+    }
+    .tear.left{ left: 40px; }
+    .tear.right{ right: 40px; }
+    .cry .tear{ opacity: 1; animation: drip 1.1s ease-in-out infinite; }
+    @keyframes drip{
+      0%,100%{ transform: translateY(0); opacity: .9; }
+      60%{ transform: translateY(10px); opacity: .65; }
+    }
+
+    /* UI */
+    .ui{
+      position:relative;
+      z-index:50;
+      width: min(520px, 92%);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .hint{
+      font-size:.95rem;
+      color: rgba(255,255,255,.70);
+      user-select:none;
+      text-align:center;
+      min-height: 1.2em;
+    }
+    .btnRow{
+      display:flex; gap:10px; flex-wrap:wrap; justify-content:center;
+    }
+    button{
+      border:0;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor:pointer;
+      transition: transform .12s ease, opacity .12s ease;
+      user-select:none;
+    }
+    button:active{ transform: scale(.98); }
+    .openBtn{ background: var(--pink); color:#1a0f17; box-shadow: 0 14px 34px rgba(255,126,179,.18); }
+    .yesBtn{ background: var(--mint); color:#052016; box-shadow: 0 14px 34px rgba(143,255,199,.16); display:none; }
+    .noBtn{ background: rgba(255,255,255,.12); color: rgba(255,255,255,.92); border: 1px solid rgba(255,255,255,.18); display:none; }
+
+    @media (prefers-reduced-motion: reduce){
+      .carrier{ animation:none !important; }
+      .bearBounce{ animation:none !important; }
+      .cry .tear{ animation:none !important; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="stars"></div>
+
+  <div class="stage">
+    <div class="scene">
+      <div class="carrier" id="carrier">
+        <!-- Bear -->
+        <div class="bearWrap">
+          <div class="bear" id="bear" aria-hidden="true">
+            <div class="ear left"><div class="inner-ear"></div></div>
+            <div class="ear right"><div class="inner-ear"></div></div>
+
+            <div class="head">
+              <div class="eye left"></div>
+              <div class="eye right"></div>
+              <div class="blush left"></div>
+              <div class="blush right"></div>
+              <div class="snout">
+                <div class="nose"></div>
+                <div class="mouth"></div>
+              </div>
+              <div class="tear left"></div>
+              <div class="tear right"></div>
+            </div>
+
+            <div class="arm left"></div>
+            <div class="arm right"></div>
+
+            <div class="body">
+              <div class="belly"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Envelope -->
+        <div class="envelope" id="envelope" title="Open">
+          <div class="env-flap"></div>
+          <div class="env-back"></div>
+
+          <div class="note">
+            <div>
+              Will you go on a date with me<br/>
+              on <span style="color: rgba(255,126,179,.95);">25 February</span>? 💖
+              <small>— from your baby 🤍</small>
+            </div>
+          </div>
+
+          <div class="env-pocket"></div>
+          <div class="seal">❤</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ui">
+      <div class="hint" id="hint">Tap “Open” ✨</div>
+      <div class="btnRow">
+        <button class="openBtn" id="openBtn">Open ✨</button>
+        <button class="yesBtn" id="yesBtn">Yes 💖</button>
+        <button class="noBtn" id="noBtn">No 🙈</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const envelope = document.getElementById("envelope");
+    const bear = document.getElementById("bear");
+
+    const openBtn = document.getElementById("openBtn");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn  = document.getElementById("noBtn");
+    const hint   = document.getElementById("hint");
+
+    let opened = false;
+    let crying = false;
+
+    function showChoices(show){
+      yesBtn.style.display = show ? "inline-block" : "none";
+      noBtn.style.display  = show ? "inline-block" : "none";
+    }
+
+    function openScene(){
+      if(opened) return;
+      opened = true;
+
+      envelope.classList.add("opened");
+      hint.textContent = "Choose your answer 💖";
+
+      openBtn.disabled = true;
+      openBtn.style.opacity = ".75";
+
+      setTimeout(() => {
+        bear.classList.add("bearBounce");
+        showChoices(true);
+      }, 700);
+    }
+
+    openBtn.addEventListener("click", openScene);
+    envelope.addEventListener("click", openScene);
+
+    yesBtn.addEventListener("click", () => {
+      crying = false;
+      bear.classList.remove("cry");
+      bear.classList.add("bearBounce");
+
+      hint.textContent = "Yayyy! 💖";
+      showChoices(false);
+
+      openBtn.textContent = "Replay 🔁";
+      openBtn.disabled = false;
+      openBtn.style.opacity = "1";
+      openBtn.onclick = () => location.reload();
+    });
+
+    noBtn.addEventListener("click", () => {
+      crying = true;
+      bear.classList.add("cry");
+      bear.classList.remove("bearBounce");
+      hint.textContent = "🥺 Please try again…";
+
+      // stays crying until YES is clicked
+      // (no timeout to remove cry)
+    });
+  </script>
+</body>
+</html>
